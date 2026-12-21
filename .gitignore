@@ -1,0 +1,33 @@
+# Dependencies & Virtual Environments
+node_modules/
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+
+# IDE & Tools
+.idea/
+.vscode/
+.qodo/
+.DS_Store
+Thumbs.db
+
+# Secrets & Credentials
+.env
+.env.*
+*.pem
+*.key
+*secrets*.toml
+*service*account*.json
+solo-leveling-*.json
+
+# Build, Logs, Binaries, Personal Exports
+dist/
+*.log
+*.lnk
+*.exe
+*.zip
+*.db
+*.sqlite
+*.sqlite3

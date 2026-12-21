@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Schedule Visualizer</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">import React, { useState } from 'react';
+import { Upload, Calendar, Clock } from 'lucide-react';
+import * as Papa from 'papaparse';
+
+const MultiScheduleVisualizer = () => {
+  const [schedules, setSchedules] = useState({});
+  const [activeSchedule, setActiveSchedule] = useState('');
+
+  const parseTimeToMinutes = (timeStr) => {
+    const cleanTime = timeStr.split('–')[0].replace(/AM|PM/g, '').trim();
+    const [time, period] = timeStr.split(/AM|PM/);
+    const [hours, minutes] = cleanTime.split(':').map(num => parseInt(num));
+    let totalMinutes = hours * 60 + (minutes || 0);
+    
+    if (period && period.trim() === 'PM' && hours !== 12) {
+      totalMinutes += 12 * 60;
+    } else if (period && period.trim() === 'AM' && hours === 12) {
+      totalMinutes = minutes || 0;
+    }
+    
+    return totalMinutes;
+  };
+
+  const getActivityColor = (activity, index) => {
+    const colors = [
+      'bg-blue-500', 'bg-green-500', 'bg-purple-500', 'bg-red-500',
+      'bg-yellow-500', 'bg-pink-500', 'bg-indigo-500', 'bg-teal-500',
+      'bg-orange-500', 'bg-cyan-500', 'bg-lime-500', 'bg-rose-500'
+    ];
+    return colors[index % colors.length];
+  };
+
+  const handleFileUpload = (event) => {
+    const files = Array.from(event.target.files);
+    
+    files.forEach(file => {
+      const scheduleName = file.name.replace('.csv', '');
+      
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        complete: (results) => {
+          const processedData = results.data.map((row, index) => {
+            const timeRange = row.Time || '';
+            const activity = row.Activity || '';
+            const description = row.Description || '';
+            
+            const startTime = parseTimeToMinutes(timeRange);
+            const endTimeStr = timeRange.includes('–') ? timeRange.split('–')[1] : '';
+            let endTime = startTime + 60;
+            
+            if (endTimeStr) {
+              endTime = parseTimeToMinutes(endTimeStr + (timeRange.includes('AM') || timeRange.includes('PM') ? '' : 'AM'));
+            }
+
+            return {
+              timeRange,
+              activity,
+              description,
+              startTime,
+              endTime,
+              duration: endTime - startTime
+            };
+          });
+
+          setSchedules(prev => ({
+            ...prev,
+            [scheduleName]: processedData
+          }));
+
+          if (!activeSchedule) {
+            setActiveSchedule(scheduleName);
+          }
+        }
+      });
+    });
+  };
+
+  const currentSchedule = schedules[activeSchedule] || [];
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-6">
+      <div className="max-w-6xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold text-gray-800 mb-4">
+            Schedule Visualizer
+          </h1>
+          <p className="text-gray-600">Upload multiple CSV schedules and switch between them</p>
+        </div>
+
+        {/* File Upload */}
+        <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+          <label className="block">
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer hover:border-blue-400">
+              <Upload className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+              <p className="text-gray-600">Upload CSV files (you can select multiple)</p>
+              <input
+                type="file"
+                accept=".csv"
+                multiple
+                onChange={handleFileUpload}
+                className="hidden"
+              />
+            </div>
+          </label>
+        </div>
+
+        {/* Schedule Buttons */}
+        {Object.keys(schedules).length > 0 && (
+          <div className="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
+              <Calendar className="w-5 h-5" />
+              Select Schedule
+            </h2>
+            <div className="flex flex-wrap gap-3">
+              {Object.keys(schedules).map(scheduleName => (
+                <button
+                  key={scheduleName}
+                  onClick={() => setActiveSchedule(scheduleName)}
+                  className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                    activeSchedule === scheduleName
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                  }`}
+                >
+                  {scheduleName}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Schedule Display */}
+        {currentSchedule.length > 0 && (
+          <div className="bg-white rounded-lg shadow-md p-6">
+            <h2 className="text-xl font-semibold mb-6 flex items-center gap-2">
+              <Clock className="w-5 h-5" />
+              {activeSchedule} Schedule
+            </h2>
+
+            {/* Timeline */}
+            <div className="mb-8">
+              <div className="relative bg-gray-50 rounded-lg p-4">
+                <div className="space-y-2">
+                  {currentSchedule.map((item, index) => {
+                    const totalMinutes = 24 * 60;
+                    const leftPercentage = (item.startTime / totalMinutes) * 100;
+                    const widthPercentage = (item.duration / totalMinutes) * 100;
+                    
+                    return (
+                      <div key={index} className="relative h-8">
+                        <div
+                          className={`absolute h-6 ${getActivityColor(item.activity, index)} text-white text-sm rounded flex items-center px-2 shadow-sm`}
+                          style={{
+                            left: `${leftPercentage}%`,
+                            width: `${Math.max(widthPercentage, 8)}%`
+                          }}
+                          title={`${item.timeRange}: ${item.activity}`}
+                        >
+                          <span className="truncate text-xs">
+                            {item.activity}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                
+                {/* Time markers */}
+                <div className="flex justify-between text-xs text-gray-500 mt-4 border-t pt-2">
+                  <span>12AM</span>
+                  <span>6AM</span>
+                  <span>12PM</span>
+                  <span>6PM</span>
+                  <span>12AM</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Schedule List */}
+            <div className="grid gap-3">
+              {currentSchedule.map((item, index) => (
+                <div
+                  key={index}
+                  className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow"
+                >
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className={`w-4 h-4 ${getActivityColor(item.activity, index)} rounded`}></div>
+                        <h3 className="font-semibold text-gray-800">{item.activity}</h3>
+                        <span className="text-sm text-gray-500">{item.timeRange}</span>
+                      </div>
+                      <p className="text-gray-600 text-sm">{item.description}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Empty State */}
+        {Object.keys(schedules).length === 0 && (
+          <div className="text-center py-12">
+            <Calendar className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+            <p className="text-gray-500">Upload your CSV files to get started</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default MultiScheduleVisualizer;
+        ReactDOM.render(<MultiScheduleVisualizer />, document.getElementById('root'));
+    </script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --neon-blue: #00fff7;
+  --bg-black: #090a10;
+  --card-bg: #11121a;
+  --card-shadow: 0 4px 24px 0 rgba(0,255,247,0.08);
+  --text-white: #fff;
+}
+
+body {
+  background: var(--bg-black);
+  color: var(--text-white);
+  font-family: 'Montserrat', system-ui, sans-serif;
+  letter-spacing: 0.01em;
+}
+
+h1, h2, h3, h4, h5 {
+  color: var(--neon-blue);
+  font-family: 'Montserrat', monospace, sans-serif;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.card, .cyber-card, .stats-card {
+  background: var(--card-bg);
+  border: 1.5px solid var(--neon-blue);
+  border-radius: 1.2rem;
+  box-shadow: var(--card-shadow);
+  padding: 2rem 1.5rem;
+  margin-bottom: 2rem;
+  position: relative;
+  z-index: 1;
+  transition: box-shadow 0.3s, transform 0.3s;
+}
+.card:hover, .cyber-card:hover, .stats-card:hover {
+  box-shadow: 0 8px 32px 0 rgba(0,255,247,0.18);
+  transform: translateY(-6px) scale(1.015);
+  border-color: #00fff7;
+}
+
+@keyframes float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+  100% { transform: translateY(0); }
+}
+
+.header-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.progress-bar {
+  background: var(--neon-blue);
+  border-radius: 0.5rem;
+  height: 0.5rem;
+  transition: width 0.7s cubic-bezier(0.4,0,0.2,1);
+  box-shadow: 0 0 8px #00fff7aa;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 #00fff7; }
+  70% { box-shadow: 0 0 0 8px rgba(0,255,247,0); }
+  100% { box-shadow: 0 0 0 0 rgba(0,255,247,0); }
+}
+
+button, .btn {
+  background: transparent;
+  color: var(--neon-blue);
+  border: 1.5px solid var(--neon-blue);
+  border-radius: 0.5rem;
+  padding: 0.5rem 1.2rem;
+  font-weight: 700;
+  font-family: 'Montserrat', monospace, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+button:hover, .btn:hover {
+  background: var(--neon-blue);
+  color: #090a10;
+  animation: pulse 1s;
+  box-shadow: 0 2px 16px 0 #00fff7cc;
+}
+
+input[type="checkbox"] {
+  appearance: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 2px solid var(--neon-blue);
+  border-radius: 0.25rem;
+  background: var(--card-bg);
+  cursor: pointer;
+  position: relative;
+  transition: box-shadow 0.2s;
+}
+
+input[type="checkbox"]:checked {
+  background: var(--neon-blue);
+  border-color: var(--neon-blue);
+}
+
+input[type="checkbox"]:checked::before {
+  content: "✓";
+  position: absolute;
+  color: #090a10;
+  font-size: 0.9rem;
+  font-weight: bold;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.card, .stats-card, .progress-bar, button, .btn {
+  margin-bottom: 1.2rem;
+}
+
+ul.divide-y > li {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.header-animated-bg {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 180px;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.animated-grid-line {
+  animation: gridPulse 4s linear infinite alternate;
+}
+@keyframes gridPulse {
+  0% { opacity: 0.12; }
+  50% { opacity: 0.25; }
+  100% { opacity: 0.12; }
+}
+
+.text-white, .desc, .secondary, .plain-text {
+  color: #fff !important;
+}
+
+@media (max-width: 768px) {
+  .max-w-6xl {
+    padding: 0 0.5rem;
+  }
+  .card, .stats-card {
+    margin-bottom: 1rem;
+  }
+} 
